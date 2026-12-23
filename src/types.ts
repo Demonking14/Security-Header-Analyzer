@@ -31,3 +31,13 @@ export type Finding = {
     points :number;
     reason : string;
 }
+
+export const STATUS_SEVERITY: Record<FindingStatus, number> = {
+    dangerous: 6,
+    malformed : 5,
+    missing: 4 ,
+    weak: 3,
+    suspicious : 2,
+    informational : 1 ,
+    strong : 0
+}

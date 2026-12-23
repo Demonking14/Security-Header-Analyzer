@@ -26,26 +26,16 @@ function finding(
 
 export function analyzeReferrerPolicy(rawHeader: string | string[]): Finding {
     const header = Array.isArray(rawHeader) ? rawHeader.join(", ") : rawHeader;
-
     if (!header?.trim()) {
         return finding("referrer-missing", "missing", 0, "Referrer-Policy header missing");
     }
 
-    const tokens = header
-        .split(",")
-        .map((t) => t.trim().toLowerCase())
-        .filter((t) => t.length > 0);
-
+    const tokens = header.split(",").map((t) => t.trim().toLowerCase()).filter((t) => t.length > 0);
     const valid = tokens.filter(isKnown);
     const invalid = tokens.filter((t) => !isKnown(t));
 
     if (valid.length === 0) {
-        return finding(
-            "referrer-malformed",
-            "malformed",
-            0,
-            `Unrecognized Referrer-Policy value: "${tokens.join(", ")}"`,
-        );
+        return finding("referrer-malformed", "malformed", 0, `Unrecognized Referrer-Policy value: "${tokens.join(", ")}"`);
     }
 
     const value = valid[valid.length - 1];
@@ -57,10 +47,8 @@ export function analyzeReferrerPolicy(rawHeader: string | string[]): Finding {
     if (STRONG_TOKENS.has(value)) {
         return finding("referrer-no-referrer", "strong", 10, `Referrer-Policy: no-referrer${ignoredNote}`);
     }
-
     if (GOOD_TOKENS.has(value)) {
         return finding("referrer-good", "strong", 8, `Referrer-Policy: ${value}${ignoredNote}`);
     }
-
     return finding("referrer-weak", "weak", WEAK_TOKENS.get(value) ?? 0, `Referrer-Policy: ${value}${ignoredNote}`);
 }
